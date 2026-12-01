@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZeroClass（ゼロクラス）｜元中高教員が開発した完全オフライン授業・学級経営アプリ</title>
+  <meta name="description" content="生徒・授業データの外部サーバー送信ゼロ（機内モード完全動作）。座席表ライブ記録、提出物点検、NGペア回避席替え、授業時数自動計算つき週案までiPhone/iPadだけで完結。">
+  <meta property="og:title" content="ZeroClass（ゼロクラス）｜完全オフライン×現場特化の授業・学級経営アプリ">
+  <meta property="og:description" content="通信ゼロ・出席番号のみ運用モード・カメラOCR端末内完結で個人情報を守る、小・中・高の先生専用アプリ。">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- ファビコン（黒丸に白文字「母」） -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23000000%22/><text x=%2250%22 y=%2268%22 font-family=%22sans-serif%22 font-size=%2256%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22>母</text></svg>">
+  <style>
+    :root {
+      --primary: #0f294a;
+      --primary-light: #1e40af;
+      --accent: #0284c7;
+      --accent-bg: #e0f2fe;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --green-text: #065f46;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+    /* ヘッダー */
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    nav a {
+      margin-left: 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* ファーストビュー */
+    .hero {
+      background: linear-gradient(135deg, #0f294a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 68px 0 60px;
+      text-align: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.32);
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(25px, 4.2vw, 38px);
+      line-height: 1.38;
+      margin-bottom: 16px;
+      font-weight: 800;
+    }
+    .hero p {
+      font-size: 15.5px;
+      color: #cbd5e1;
+      max-width: 710px;
+      margin: 0 auto 28px;
+    }
+    .hero-points {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    .hero-point-pill {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 13px;
+      border-radius: 8px;
+    }
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); text-decoration: none; opacity: 0.95; }
+    .btn-white { background: #fff; color: var(--primary); }
+    .btn-outline { border: 1.5px solid rgba(255,255,255,0.55); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+
+    /* 共通セクション */
+    section { padding: 60px 0; }
+    .section-title {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .section-title span {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .section-title h2 {
+      font-size: clamp(22px, 3vw, 28px);
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .section-lead {
+      text-align: center;
+      max-width: 680px;
+      margin: -20px auto 32px;
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    /* カードグリッド */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+    }
+    .card h3 {
+      font-size: 17px;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
+
+    /* PDFワンタップ資料ダウンロードエリア */
+    .pdf-hub {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      margin-top: 32px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .pdf-hub-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .pdf-hub-header h3 {
+      font-size: 18px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .pdf-hub-header p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .pdf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .pdf-btn {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1.5px solid #bae6fd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--primary);
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    }
+    .pdf-btn:hover {
+      background: #f0f9ff;
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      text-decoration: none;
+    }
+    .pdf-btn-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .pdf-btn strong {
+      font-size: 14px;
+      color: var(--primary);
+      line-height: 1.4;
+    }
+    .pdf-btn small {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* アプリ画面モックアップ */
+    .mockup-wrapper {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .mockup-screen {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #1e293b;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mock-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+    .pill {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .pill.active { background: #0284c7; color: #fff; }
+    .pill.green { background: #dcfce7; color: #166534; }
+    .pill.orange { background: #ffedd5; color: #9a3412; }
+    .seat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin: 4px 0;
+    }
+    .seat-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 4px;
+      text-align: center;
+      font-size: 9.8px;
+      background: #f8fafc;
+    }
+    .seat-box.ok { background: #ecfdf5; border-color: #6ee7b7; }
+    .seat-box.warn { background: #fff7ed; border-color: #fdba74; }
+    .seat-box.pin { background: #eff6ff; border-color: #93c5fd; }
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5px;
+      text-align: center;
+    }
+    .mini-table th, .mini-table td {
+      border: 1px solid #cbd5e1;
+      padding: 3px 2px;
+    }
+    .mini-table th { background: #f1f5f9; }
+
+    /* 比較表 */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 14px;
+    }
+    .compare-table th, .compare-table td {
+      padding: 15px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .compare-table th { background: #f1f5f9; color: var(--primary); font-weight: 700; }
+    .col-zeroclass {
+      background: #f0f9ff;
+      font-weight: 700;
+      color: var(--primary);
+      border-left: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+    }
+    th.col-zeroclass { background: var(--accent); color: #fff; }
+
+    /* 料金セクション */
+    .pricing-card {
+      max-width: 660px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.08);
+      text-align: center;
+    }
+    .price-badge {
+      display: inline-block;
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+    .price-main {
+      font-size: clamp(28px, 4vw, 36px);
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .price-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .price-list {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+    }
+    .price-list li {
+      list-style: none;
+      margin-bottom: 8px;
+      padding-left: 1.5em;
+      text-indent: -1.5em;
+    }
+    .price-list li:last-child { margin-bottom: 0; }
+
+    /* 学校・教育委員会向け一括導入案内ボックス */
+    .school-box {
+      max-width: 760px;
+      margin: 28px auto 0;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 2px 10px rgba(15, 41, 74, 0.04);
+    }
+    .school-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .school-badge-dark {
+      background: #0f294a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    .school-badge-sub {
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    .school-box h3 {
+      font-size: 18.5px;
+      color: #0f294a;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .school-box p {
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+    .school-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-school-main {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f294a;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    .btn-school-main:hover { opacity: 0.92; text-decoration: none; }
+    .btn-school-sub {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #0f294a;
+      border: 1px solid #93c5fd;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    .btn-school-sub:hover { background: #f0f9ff; text-decoration: none; }
+
+    /* サポート・FAQ（Notion）・お問い合わせボックス */
+    .support-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 20px;
+      padding: 38px 24px;
+      text-align: center;
+    }
+    .faq-hero-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 15px 28px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 15.5px;
+      margin-top: 18px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .faq-hero-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+      text-decoration: none;
+    }
+    .support-links {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .pill-link {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #bae6fd;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    /* プライバシーポリシー・利用規約セクション */
+    .legal-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 26px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .legal-box h3 {
+      font-size: 17px;
+      color: var(--primary);
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+      margin: 20px 0 10px;
+    }
+    .legal-box h3:first-child { margin-top: 0; }
+    .legal-box p, .legal-box li {
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.75;
+    }
+    .legal-box ul {
+      padding-left: 20px;
+      margin-bottom: 10px;
+    }
+    .legal-note {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+
+    /* フッター＆「母」アイコン */
+    footer {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 48px 0 36px;
+      font-size: 13.5px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .haha-icon {
+      width: 44px;
+      height: 44px;
+      background-color: #000000;
+      color: #ffffff;
+      border: 1.5px solid #334155;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      flex-shrink: 0;
+      line-height: 1;
+      user-select: none;
+    }
+    .footer-brand strong { color: #fff; font-size: 16px; display: block; }
+    .footer-brand small { color: #64748b; font-size: 12px; }
+    .sns-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .sns-links a {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .sns-links a:hover { background: #334155; text-decoration: none; }
+    .copyright { text-align: center; margin-top: 24px; font-size: 12px; }
+
+    @media (max-width: 720px) {
+      nav { display: none; }
+      .hero { padding: 52px 0 46px; }
+      section { padding: 48px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header>
+    <div class="container header-inner">
+      <div class="logo">
+        ZeroClass <span class="logo-badge">公式</span>
+      </div>
+      <nav>
+        <a href="#security">安全設計・PDF</a>
+        <a href="#features">主な機能</a>
+        <a href="#compare">比較</a>
+        <a href="#pricing">料金・学校導入</a>
+        <a href="https://cake-galleon-42a.notion.site/Zero-Class-FAQ-429694975d048046972ce20e37159c1c" target="_blank" rel="noopener noreferrer">よくある質問（FAQ）</a>
+        <a href="#privacy">プライバシーポリシー</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ファーストビュー -->
+  <div class="hero">
+    <div class="container">
+      <span class="hero-tag">🔒 生徒データ外部送信ゼロ・完全オフライン × 教員専用設計</span>
+      <h1>授業中の観察も、提出物も、席替えも、週案も。<br>現場の「1秒」を奪わない、教員のためのオールインワン相棒。</h1>
+      <p>ZeroClass（ゼロクラス）は、元中高教員（数学科・担任経験者）が「本当に職員室と教室で使える道具」を目指して開発した、小・中・高の先生専用の授業・学級経営支援アプリです。</p>
+      <div class="hero-points">
+        <span class="hero-point-pill">✈️ 機内モードで100%動作</span>
+        <span class="hero-point-pill">🔢 出席番号のみ運用モード標準搭載</span>
+        <span class="hero-point-pill">📷 名簿・座席表OCRも端末内完結</span>
+        <span class="hero-point-pill">📄 管理職提出用セキュリティ仕様書PDF出力</span>
+      </div>
+      <div class="hero-buttons">
+        <a href="#pricing" class="btn btn-white">📱 App Store で入手（7日間無料体験）</a>
+        <a href="#pdf-docs" class="btn btn-outline">📑 管理職向けセキュリティ仕様書・マニュアルPDF</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 特徴・セキュリティ＆PDFワンタップ表示 -->
+  <section id="security">
+    <div class="container">
+      <div class="section-title">
+        <span>SECURITY &amp; COMPLIANCE</span>
+        <h2>学校現場のコンプライアンスを徹底した鉄壁の安全設計</h2>
+      </div>
+      <p class="section-lead">
+        「便利そうだけど、学校のセキュリティ規定に引っかからないか心配…」という先生のために、管理職や情報担当の先生へそのまま説明できる技術仕様を実装しています。
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>🛡️ 外部サーバー送信ゼロ（機内モード動作）</h3>
+          <p>普段の授業・学級・週案データはすべて端末内（SwiftData）に保存され、外部サーバーへの送信は一切なし。Wi-Fiのない教室や機内モードでも100%動作します（※App Storeの購入・復元手続き時のみAppleと通信します）。</p>
+        </div>
+        <div class="card">
+          <h3>🔢 出席番号のみ運用 ＆ OCR画像即時破棄</h3>
+          <p>初期設定の「個人使用モード」では生徒の氏名を入力せず<strong>出席番号のみ</strong>で全機能が使えます。名簿や座席表のカメラ読み取りもApple Visionによる端末内解析のみで完結し、撮影した写真はカメラロールに残らず即座にメモリから破棄されます。</p>
+        </div>
+        <div class="card">
+          <h3>🔐 誤投影防止ミラーリング検知 ＆ パスコード</h3>
+          <p>プロジェクター投影・AirPlay・画面収録を検知すると即座に画面を遮断する保護機能（※席替えSHOWモード時を除く）、アプリ切替時の黒幕ロック、4桁パスコードロックを搭載。共有後のPDF一時ファイルも自動で完全消去します。</p>
+        </div>
+      </div>
+
+      <!-- PDFワンタップ表示ハブ -->
+      <div id="pdf-docs" class="pdf-hub">
+        <div class="pdf-hub-header">
+          <h3>📑 公式ドキュメント・PDF資料（ワンタップ表示・印刷対応）</h3>
+          <p>校内稟議・管理職への導入相談、または職員室での操作確認にご活用いただけるA4サイズPDF資料です。</p>
+        </div>
+        <div class="pdf-grid">
+          <a href="ZeroClass%20セキュリティ仕様・情報漏洩対策説明書.pdf" target="_blank" rel="noopener noreferrer" class="pdf-btn">
+            <span class="pdf-btn-tag">管理職・情報担当向け</span>
+            <strong>セキュリティ仕様・情報漏洩対策説明書（PDF）</strong>
+            <small>オフライン設計・個人情報保護・校内規定適合資料（※アプリ内からも出力可能）</small>
+          </a>
+          <a href="ZeroClass%203分でわかる簡易操作ガイド.pdf" target="_blank" rel="noopener noreferrer" class="pdf-btn">
+            <span class="pdf-btn-tag">まずはここから</span>
+            <strong>3分でわかる簡易操作ガイド（PDF）</strong>
+            <small>初期設定・授業記録・提出物点検・席替えの基本ステップ</small>
+          </a>
+          <a href="ZeroClass%20詳細操作マニュアル.pdf" target="_blank" rel="noopener noreferrer" class="pdf-btn">
+            <span class="pdf-btn-tag">全機能ガイド</span>
+            <strong>詳細操作マニュアル（PDF）</strong>
+            <small>カメラOCR読込・定期テストグループ・臨時時間割・PDF出力の全解説</small>
+          </a>
+          <a href="ZeroClass%20プライバシーポリシー・利用規約.pdf" target="_blank" rel="noopener noreferrer" class="pdf-btn">
+            <span class="pdf-btn-tag">公式規程書</span>
+            <strong>プライバシーポリシー・利用規約（PDF）</strong>
+            <small>印刷して保管・提出できるA4規程書フォーマット</small>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主な機能（HTML画面モックアップ付き） -->
+  <section id="features" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-title">
+        <span>CORE FEATURES</span>
+        <h2>教室と職員室のリアルから生まれた4つの柱</h2>
+      </div>
+
+      <div class="grid-2">
+        <!-- 機能1：座席表ライブ記録 -->
+        <div class="card">
+          <div class="mockup-wrapper">
+            <div class="mockup-screen">
+              <div>
+                <div class="mock-bar">
+                  <span>1-3 数学｜ライブ授業記録</span>
+                  <span class="pill active">発言 ×1タップ</span>
+                </div>
+                <div style="text-align:center; font-size:9.5px; color:#64748b; background:#f1f5f9; padding:2px; border-radius:4px; margin-bottom:5px;">▲ 黒板・教卓側（上下180°反転切替可）</div>
+                <div class="seat-grid">
+                  <div class="seat-box ok"><strong>1番</strong><br><span style="color:#0284c7; font-weight:700;">発言 3</span></div>
+                  <div class="seat-box"><strong>7番</strong><br><span style="color:#64748b;">挙手 1</span></div>
+                  <div class="seat-box ok"><strong>13番</strong><br><span style="color:#0284c7; font-weight:700;">良い質問 2</span></div>
+                  <div class="seat-box"><strong>2番</strong><br><span style="color:#64748b;">—</span></div>
+                  <div class="seat-box warn"><strong>8番</strong><br><span style="color:#d97706; font-weight:700;">忘れ物 1</span></div>
+                  <div class="seat-box"><strong>14番</strong><br><span style="color:#64748b;">発言 1</span></div>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:9.5px; color:#64748b; margin-top:4px;">
+                <span>※iPadでは横に個人カルテを同時表示</span>
+                <span>1・2・3学期自動集計</span>
+              </div>
+            </div>
+          </div>
+          <h3>1. 机間指導しながら1タップ「座席表ライブ記録」</h3>
+          <p>黒板側・先生側の視点をワンタップで180度反転できる座席表の上で、生徒をタップするだけで「発言」「挙手」「良い質問」「忘れ物」などを即座にカウント。学期末の所見や観点別評価の客観データとしてそのまま活かせます。</p>
+        </div>
+
+        <!-- 機能2：提出物点検 -->
+        <div class="card">
+          <div class="mockup-wrapper">
+            <div class="mockup-screen">
+              <div>
+                <div class="mock-bar">
+                  <span>提出物点検：ワーク p.12〜18</span>
+                  <span class="pill green">集中フルスクリーン</span>
+                </div>
+                <div style="margin-bottom:5px; display:flex; gap:4px; flex-wrap:wrap;">
+                  <span class="pill active">OK</span>
+                  <span class="pill orange">未提出</span>
+                  <span class="pill orange">白紙あり</span>
+                  <span class="pill orange">丸付け忘れ</span>
+                </div>
+                <div class="seat-grid">
+                  <div class="seat-box ok"><strong>1番</strong><br><span style="color:#059669; font-weight:800;">✓ OK</span></div>
+                  <div class="seat-box ok"><strong>7番</strong><br><span style="color:#059669; font-weight:800;">✓ OK</span></div>
+                  <div class="seat-box warn"><strong>13番</strong><br><span style="color:#ea580c; font-weight:800;">丸付け忘れ</span></div>
+                  <div class="seat-box ok"><strong>2番</strong><br><span style="color:#059669; font-weight:800;">✓ OK</span></div>
+                  <div class="seat-box warn"><strong>8番</strong><br><span style="color:#dc2626; font-weight:800;">未提出</span></div>
+                  <div class="seat-box ok"><strong>14番</strong><br><span style="color:#059669; font-weight:800;">✓ OK</span></div>
+                </div>
+              </div>
+              <div style="text-align:right; font-size:9.5px; color:#059669; font-weight:700; margin-top:4px;">全員OKになったらワンタップで完了アーカイブへ整理</div>
+            </div>
+          </div>
+          <h3>2. スタンプ感覚で爆速チェック「提出物・ワーク点検」</h3>
+          <p>回収したノートやワークを座席表のまま連続タップで点検。「OK」「未提出」「白紙あり」「丸付け忘れ」などの履歴は生徒ごとに累積記録されるため、後日提出されてOKになった後も「過去に何回不備があったか」を正確に把握できます。</p>
+        </div>
+
+        <!-- 機能3：条件付き席替え＆SHOWモード -->
+        <div class="card">
+          <div class="mockup-wrapper">
+            <div class="mockup-screen">
+              <div>
+                <div class="mock-bar">
+                  <span>席替えシャッフル（NGペア自動回避）</span>
+                  <span class="pill orange">SHOWモード搭載</span>
+                </div>
+                <div style="font-size:9.8px; color:#475569; margin-bottom:4px;">
+                  🔒 視力配慮のピン留め固定 ／ 🚫 NGペア隣接・斜め回避 ／ 👫 男女指定席
+                </div>
+                <div class="seat-grid">
+                  <div class="seat-box pin"><strong>📌 3番</strong><br><span style="color:#2563eb;">前列固定</span></div>
+                  <div class="seat-box"><strong>11番</strong><br><span style="color:#64748b;">フリー</span></div>
+                  <div class="seat-box"><strong>19番</strong><br><span style="color:#64748b;">フリー</span></div>
+                  <div class="seat-box"><strong>5番</strong><br><span style="color:#64748b;">フリー</span></div>
+                  <div class="seat-box"><strong>22番</strong><br><span style="color:#64748b;">フリー</span></div>
+                  <div class="seat-box"><strong>16番</strong><br><span style="color:#64748b;">フリー</span></div>
+                </div>
+              </div>
+              <div style="text-align:right; font-size:9.5px; color:#0284c7; font-weight:700; margin-top:4px;">投影時はNG・固定設定を完全に隠して演出発表！</div>
+            </div>
+          </div>
+          <h3>3. NGペア完全秘匿の「条件付き席替え ＆ SHOWモード」</h3>
+          <p>隣・斜めの接近を避けたいNGペア、視力配慮のピン留め固定、男女別指定席、過去履歴の重複回避を考慮して最適配置を自動生成。教室の電子黒板・プロジェクターに映す「席替えSHOWモード」では、配慮設定を一切見せずにドラムロール風演出で発表できます。</p>
+        </div>
+
+        <!-- 機能4：週案・時数自動集計 -->
+        <div class="card">
+          <div class="mockup-wrapper">
+            <div class="mockup-screen">
+              <div>
+                <div class="mock-bar">
+                  <span>第14週 指導案（週案）</span>
+                  <span class="pill active">時数自動計算</span>
+                </div>
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>時限</th>
+                      <th>月</th>
+                      <th>火</th>
+                      <th>水（祝日）</th>
+                      <th>木</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1</td>
+                      <td style="background:#eff6ff;">1-3 数学<br><span style="font-size:8.5px; color:#64748b;">p.42 方程式</span></td>
+                      <td>—</td>
+                      <td style="background:#ffedd5;">休み</td>
+                      <td style="background:#eff6ff;">1-3 数学<br><span style="font-size:8.5px; color:#64748b;">p.44 利用</span></td>
+                    </tr>
+                    <tr>
+                      <td>2</td>
+                      <td>—</td>
+                      <td style="background:#fef2f2; color:#dc2626; font-weight:700;">1年数学テスト</td>
+                      <td style="background:#ffedd5;">休み</td>
+                      <td style="background:#f0fdf4;">2-1 数学</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:9.5px; color:#0f294a; font-weight:700; margin-top:4px;">
+                <span>1-3 数学：週2h / 学期28h / 年間28h</span>
+                <span>A4週案PDF出力</span>
+              </div>
+            </div>
+          </div>
+          <h3>4. 定期テスト・代教にも柔軟対応「時数自動集計 週案」</h3>
+          <p>基本時間割と始業式・終業式を登録するだけで、週・学期累計・年間累計の授業時数を自動算出。1コマで全クラス＋1時間カウントされる「定期テストグループ」、期間限定の「固定代教ルール」、授業カット、前回メモワンタップ引用まで現場仕様を網羅しています。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 比較表 -->
+  <section id="compare" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-title">
+        <span>COMPARISON</span>
+        <h2>紙の名簿・Excel・一般クラウドツールとの違い</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th class="col-zeroclass">ZeroClass（本アプリ）</th>
+              <th>一般的なクラウド校務ツール</th>
+              <th>紙の名簿・Excel管理</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>通信環境・外部送信</strong></td>
+              <td class="col-zeroclass">✅ 生徒データ外部送信ゼロ（機内モード動作）</td>
+              <td>⚠️ インターネット接続・クラウド保存必須</td>
+              <td>✅ オフライン（ただし持ち運び紛失リスク）</td>
+            </tr>
+            <tr>
+              <td><strong>私有スマホ・iPadでの利用</strong></td>
+              <td class="col-zeroclass">✅ 「出席番号のみモード」で安全運用可</td>
+              <td>❌ 個人端末からのログイン禁止が多い</td>
+              <td>⚠️ 氏名入り名簿の持ち出しは規定違反になりやすい</td>
+            </tr>
+            <tr>
+              <td><strong>授業中のリアルタイム記録</strong></td>
+              <td class="col-zeroclass">✅ 座席表で机間指導しながら1タップ</td>
+              <td>△ 出席番号リスト型が多く座席と一致しにくい</td>
+              <td>△ 紙に正の字を書き、あとでExcelへ転記が必要</td>
+            </tr>
+            <tr>
+              <td><strong>カメラでの名簿・座席表読込</strong></td>
+              <td class="col-zeroclass">✅ 端末内OCR解析＆撮影画像を即時破棄</td>
+              <td>⚠️ サーバー側で画像処理する場合がある</td>
+              <td>❌ 手入力が必要</td>
+            </tr>
+            <tr>
+              <td><strong>料金体系</strong></td>
+              <td class="col-zeroclass">✅ 7日間無料体験後、買い切り（月額課金なし）</td>
+              <td>⚠️ 月額・年額サブスクまたは学校契約が必要</td>
+              <td>○ 無料（ただし転記・集計の残業時間が発生）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 料金体系＆学校・教育委員会向け導入案内 -->
+  <section id="pricing" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-title">
+        <span>PRICING &amp; INSTITUTIONAL</span>
+        <h2>シンプルで明快な「買い切りライセンス」</h2>
+      </div>
+      <div class="pricing-card">
+        <span class="price-badge">初回7日間無料トライアル付き・月額課金なし</span>
+        <div class="price-main">買い切りライセンス 3,000円（税込）</div>
+        <p class="price-sub">まずは7日間、すべての機能を制限なく無料でお試しいただけます。<br>トライアル中に登録したクラス・座席・授業記録・週案データはそのまま引き継がれます。</p>
+        <ul class="price-list">
+          <li>✅ <strong>追加料金・自動更新サブスクリプションは一切ありません。</strong>一度の購入で新年度リセット後も永久にご利用いただけます。</li>
+          <li>✅ <strong>機種変更・再インストール時も安心：</strong>同じApple IDであれば「購入を復元（リストア）」ボタンから無料でライセンスを再有効化できます。</li>
+          <li>✅ <strong>完全オフライン動作：</strong>普段は機内モードでも100%動作し、購入手続きおよび購入の復元時のみApp Storeと通信します。</li>
+        </ul>
+        <a href="#support" class="btn btn-primary" style="width: 100%; max-width: 360px;">📱 App Store でダウンロード（準備中）</a>
+      </div>
+
+      <!-- 学校・教育委員会向け一括導入のご案内ブロック -->
+      <div class="school-box">
+        <div class="school-badges">
+          <span class="school-badge-dark">学校・自治体・教育委員会向け</span>
+          <span class="school-badge-sub">一括導入体制を準備中</span>
+        </div>
+        <h3>🏫 学校現場での一括導入（MDM・Apple School Manager対応）について</h3>
+        <p>
+          現在、学校支給iPadのMDM一括配布（Apple School Manager / Volume Purchase）や、校内・学年単位での運用に対応する<strong>学校・教育委員会向け一括導入ライセンス</strong>の提供体制を準備しております。<br>
+          「校内・学年単位で導入を検討したい」「学校導入にあたって必要な要件・要望を伝えたい」という管理職・ご担当者様は、下記専用フォームよりお気軽にご連絡ください。
+        </p>
+        <div class="school-actions">
+          <a href="https://forms.gle/GPGbLAFbK7aTmEqX7" target="_blank" rel="noopener noreferrer" class="btn-school-main">
+            ✉️ 学校・教育委員会向け ご相談・ご要望フォーム
+          </a>
+          <a href="ZeroClass%20セキュリティ仕様・情報漏洩対策説明書.pdf" target="_blank" rel="noopener noreferrer" class="btn-school-sub">
+            📑 導入審査用セキュリティ仕様書（PDF）
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- よくある質問（Notion）・サポート・お問い合わせ窓口 -->
+  <section id="support" style="padding-top: 0;">
+    <div class="container">
+      <div class="support-box">
+        <h2 style="color: var(--primary); font-size: 24px; margin-bottom: 10px;">よくある質問（FAQ）・公式サポート窓口</h2>
+        <p style="color: var(--text-muted); max-width: 640px; margin: 0 auto; font-size: 14.5px;">
+          機種変更時の復元手順、セキュリティ規定への適合、最新アップデート情報などの「よくある質問（FAQ）」は公式Notionページにて随時更新しております。
+        </p>
+        <div>
+          <a href="https://cake-galleon-42a.notion.site/Zero-Class-FAQ-429694975d048046972ce20e37159c1c" target="_blank" rel="noopener noreferrer" class="faq-hero-btn">
+            📘 よくある質問（FAQ）・最新情報を見る（Notion）
+          </a>
+        </div>
+        <div class="support-links">
+          <a href="#pdf-docs" class="pill-link">📑 PDF仕様書・マニュアル一覧へ</a>
+          <a href="https://forms.gle/3dTeWGrrvcM9tPkt7" target="_blank" rel="noopener noreferrer" class="pill-link">✉️ お問い合わせ・ご要望フォーム（個人利用）</a>
+          <a href="https://forms.gle/GPGbLAFbK7aTmEqX7" target="_blank" rel="noopener noreferrer" class="pill-link">🏫 学校・教育委員会 一括導入相談フォーム</a>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 14px;">
+          ※お問い合わせの際は、個人情報保護のため児童・生徒・保護者等の氏名や個人情報を入力しないようお願いいたします。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- プライバシーポリシー・利用規約 -->
+  <section id="privacy" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-title">
+        <span>PRIVACY POLICY &amp; TERMS</span>
+        <h2>プライバシーポリシー・利用規約</h2>
+      </div>
+      <div class="legal-box">
+        <h3>1. 個人情報・学習データの収集および外部送信ゼロについて</h3>
+        <p>
+          ZeroClass運営者「教師の母」（以下「当方」）が提供するiOS / iPadOSアプリケーション「ZeroClass（ゼロクラス）」（以下「本アプリ」）は、ユーザーが入力したクラス情報、名簿・出席番号、性別区分、座席配置、授業記録、提出物履歴、週案データ等を<strong>当方または第三者の外部サーバーへ一切収集・送信いたしません</strong>。すべてのデータはご利用端末内のローカルストレージ（SwiftData）および暗号化領域（Keychain）にのみ保存されます。
+        </p>
+
+        <h3>2. カメラ機能およびOCR（光学文字認識）の取り扱い</h3>
+        <p>
+          本アプリの名簿・座席表カメラ読込機能は、Apple純正のオンデバイス認識技術（Apple Vision）を使用して端末内のみで文字解析を行います。撮影された映像・画像は端末の「写真」アプリ（カメラロール）へ保存されず、解析完了と同時にメモリから即座に破棄されます。
+        </p>
+
+        <h3>3. 通信が発生する唯一の例外（App Store 課金処理）</h3>
+        <p>
+          本アプリは普段の運用において完全オフライン（機内モード）で動作しますが、アプリ内課金（買い切りライセンスの購入および購入履歴の復元）を実行する際のみ、Apple Inc. の StoreKit 2 フレームワークを通じて App Store サーバーと通信を行います。この際も、アプリ内に登録された生徒・授業データが送信されることは一切ありません。
+        </p>
+
+        <h3>4. 端末内のデータ保護と出力ファイルの管理責任</h3>
+        <ul>
+          <li>本アプリから出力される各種PDFファイル（座席表・個人カルテ・週案・セキュリティ仕様書）は、共有シートを閉じると端末内の一時領域から自動的に完全消去されます。</li>
+          <li>ユーザーご自身でPDFファイルを他アプリへ保存・印刷・共有された後のデータ管理につきましては、各学校・教育委員会の情報セキュリティポリシーおよびユーザーの責任において厳重にお取り扱いください。</li>
+          <li>本アプリは教育現場の業務補助を目的としており、データの消失、端末の故障・紛失、運用上の判断等により生じた損害について当方は一切の責任を負いません。</li>
+        </ul>
+
+        <div class="legal-note">
+          制定日：2026年12月 ｜ 運営者：教師の母 / ZeroClass Project（お問い合わせは上記サポート窓口よりご連絡ください）
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <div class="brand-row">
+            <div class="haha-icon" aria-hidden="true">母</div>
+            <div>
+              <strong>教師の母 / ZeroClass Project</strong>
+              <small>@kyoshinohaha</small>
+            </div>
+          </div>
+          <p>元中高教員が開発する、教育現場の「時間と安全」を守る個人開発プロジェクト。<br>アップデート情報や現場向けツールの開発状況は公式SNSで発信しています。</p>
+        </div>
+        <div class="sns-links">
+          <a href="https://x.com/kyoshinohaha" target="_blank" rel="noopener noreferrer">X（旧Twitter）</a>
+          <a href="https://www.instagram.com/kyoshinohaha" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.tiktok.com/@kyoshinohaha" target="_blank" rel="noopener noreferrer">TikTok</a>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 20px; font-size: 12.5px;">
+        <a href="#pdf-docs" style="color: #94a3b8; margin: 0 10px;">PDF資料一覧</a> |
+        <a href="https://cake-galleon-42a.notion.site/Zero-Class-FAQ-429694975d048046972ce20e37159c1c" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; margin: 0 10px;">よくある質問（FAQ）</a> |
+        <a href="#privacy" style="color: #94a3b8; margin: 0 10px;">プライバシーポリシー・利用規約</a> |
+        <a href="#support" style="color: #94a3b8; margin: 0 10px;">お問い合わせ</a>
+      </div>
+      <div class="copyright" style="margin-top: 12px;">
+        © 2026 教師の母 / ZeroClass Project. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
